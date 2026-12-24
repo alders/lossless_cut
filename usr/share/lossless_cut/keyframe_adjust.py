@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# -*- coding: UTF-8 -*-
+# -*- coding: utf-8 -*-
 # ----------------------
 """
 # Name: keyframe_adjust.py   Adjusts commercial cut and skip list

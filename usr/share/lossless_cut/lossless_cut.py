@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# -*- coding: UTF-8 -*-
+# -*- coding: utf-8 -*-
 # ----------------------
 """
 # Name: lossless_cut.py   A Loss Less video file cut for MythTV recordings
@@ -455,7 +455,7 @@ One or more script dependencies could not be satisfied, aborting script.
 Error(%s)\n''')
                     % errmsg)
 
-            send_mythnotify("error", "Skrypt lossless_cut", "Brak niezbednych komponentow do pracy skryptu...")
+            send_mythnotify("error", "Script lossless_cut", "Necessary components are missing for the script to work...")
 
             #sys.exit(int(self.jobstatus.ABORTED))
         #
@@ -519,7 +519,7 @@ You are ready to perform loss less cuts on MythTV recorded videos.
 _(u'''You must select one of these three options "-e", "-m", "r". See:
 %s\n''') % (MANDITORY))
 
-            send_mythnotify("error", "Skrypt lossless_cut", "Brak parametru -e lub -m lub -r")
+            send_mythnotify("error", "Script lossless_cut", "Missing parameter -e or -m or -r")
 
             sys.exit(int(self.jobstatus.ABORTED))
         elif count > 1:
@@ -530,7 +530,7 @@ _(u'''You must select one of these three options "-e", "-m", "r". See:
 _(u'''You must ONLY select ONE of these three options "-e", "-m", "r". See:
 %s\n''') % (MANDITORY))
 
-            send_mythnotify("error", "Skrypt lossless_cut", "Moze byc tylko jeden parametr: -e lub -m lub -r")
+            send_mythnotify("error", "Script lossless_cut", "There can be only one parameter: -e or -m or -r")
 
             sys.exit(int(self.jobstatus.ABORTED))
         #
@@ -1666,7 +1666,7 @@ loss less cut of a MythTV recorded video:
   TV Series metadata format:    "%(tvseries_format)s"
 
   Utilities for extracting subtitles:
-    mythtvccextractor args:     "%(mythccextractor_args)s"
+    mythccextractor args:     "%(mythccextractor_args)s"
     ccextractor args:           "%(ccextractor_args)s"
 
   Mythvidexport format args:
@@ -1851,7 +1851,7 @@ Title: (%s); Version: description(%s); Author: (%s)
         sys.stderr.write(_(u"The recorded file (%s) does not exist.\n%s\n"
                             ) % (OPTS.recordedfile, MANDITORY))
 
-        send_mythnotify("error", "Skrypt lossless_cut: Plik", OPTS.recordedfile + " nie istnieje")
+        send_mythnotify("error", "Script lossless_cut: file", OPTS.recordedfile + " does not exist")
 
         sys.exit(int(common.JOBSTATUS().ABORTED))
     #
@@ -1870,7 +1870,7 @@ Title: (%s); Version: description(%s); Author: (%s)
 copy the file "%s" to "%s", aborting script.
 ''') % (common.CONFIG_DIR, common.INIT_CONFIG_FILE, common.CONFIG_FILE))
 
-            send_mythnotify("error", "Skrypt lossless_cut: nie moge utworzyc:", common.CONFIG_FILE + " w " + common.CONFIG_DIR)
+            send_mythnotify("error", "Script lossless_cut: can't create:", common.CONFIG_FILE + " w " + common.CONFIG_DIR)
 
             exit(int(common.JOBSTATUS().ABORTED))
         #
@@ -1880,7 +1880,7 @@ copy the file "%s" to "%s", aborting script.
         except (IOError) as errmsg:
             sys.stderr.write(errmsg)
 
-            send_mythnotify("error", "Skrypt lossless_cut", "Wystapil blad zapis pliku konfiguracji")
+            send_mythnotify("error", "Script lossless_cut", "Configuration file write error occurred")
 
             exit(int(common.JOBSTATUS().ABORTED))
     #
@@ -1893,18 +1893,18 @@ copy the file "%s" to "%s", aborting script.
 
     if LOSSLESS_CUT.return_code == 0:
         if OPTS.replace_recorded:
-            send_mythnotify("info", title + " " + subtitle, "Zakonczono konwersje do MKV")
+            send_mythnotify("info", title + " " + subtitle, "Conversion to MKV started")
         elif OPTS.mythvideo_export:
-            send_mythnotify("info", title + " " + subtitle, "Zakonczono eksport do MKV")
+            send_mythnotify("info", title + " " + subtitle, "Export started to MKV")
         elif OPTS.movepath:
-            send_mythnotify("info", title + " " + subtitle, "Zakonczono przenoszenie do MKV")
+            send_mythnotify("info", title + " " + subtitle, "Transfer started to MKV")
     else:
         if OPTS.replace_recorded:
-            send_mythnotify("error", title + " " + subtitle, "Wystapil blad podczas konwersji do MKV")
+            send_mythnotify("error", title + " " + subtitle, "There was an error while converting to MKV")
         elif OPTS.mythvideo_export:
-            send_mythnotify("error", title + " " + subtitle, "Wystapil blad podczas eksportu do MKV")
+            send_mythnotify("error", title + " " + subtitle, "An error occurred when exporting to MKV")
         elif OPTS.movepath:
-            send_mythnotify("error", title + " " + subtitle, "Wystapil blad podczas przenoszenia do MKV")
+            send_mythnotify("error", title + " " + subtitle, "An error occurred while transferring to MKV")
 
     #
     sys.exit(LOSSLESS_CUT.return_code)

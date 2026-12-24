@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# -*- coding: UTF-8 -*-
+# -*- coding: utf-8 -*-
 """
 # ----------------------
 # Name: mythtvinterface.py   Provides all metadata collection functions
@@ -172,14 +172,20 @@ You will need to upgrade your MythTV install to at least a v0.%d+Fixes release.'
         # Find out if the MythTV python bindings can be accessed and
         # instances can be created
         try:
+            import locale
             from MythTV import \
                 Recorded, RecordedProgram, Video, MythVideo, VideoGrabber, \
                 MythDB, MythBE, MythError, MythLog, OWN_VERSION, Job
             self.Recorded = Recorded
             self.RecordedProgram = RecordedProgram
             self.VideoGrabber = VideoGrabber
-            self.ttvdb = VideoGrabber('TV')
-            self.tmdb = VideoGrabber('Movie')
+            current_locale = locale.getdefaultlocale()
+            if current_locale and current_locale[0]:
+                lang_code = current_locale[0].split('_')[0]
+            else:
+                lang_code = 'en'
+            self.ttvdb = VideoGrabber('TV',lang=lang_code)
+            self.tmdb = VideoGrabber('Movie',lang=lang_code)
             self.MythDB = MythDB
             self.MythBE = MythBE
             self.MythError = MythError
@@ -313,11 +319,22 @@ file "%s", aborting script.''') % self.configuration['base_name']
             # because it is needed by the program.
             # Thank you for contributing to this project.
             verbage = _(
-u'''There is no MythTV recordedprogram record for the video
+u'''There is no MythTV recorded program record for the video
 file "%s", aborting script.''') % self.configuration['base_name']
             self.logger.critical(verbage)
             self.stderr.write(verbage + u'\n')
-            #
+            verbage = _(
+u'''The workpath
+"%s".''') % self.configuration['workpath']
+            self.logger.critical(verbage)
+            self.stderr.write(verbage + u'\n')
+            verbage = _(
+u'''The recorded_name
+"%s".''') % self.configuration['recorded_name']
+            self.logger.critical(verbage)
+            self.stderr.write(verbage + u'\n')
+
+#
             ## Remove this recording's files from the working directory
             cleanup_working_dir(self.configuration['workpath'],
                                 self.configuration['recorded_name'])
@@ -350,7 +367,7 @@ file "%s", aborting script.''') % self.configuration['base_name']
         else:
             self.configuration['releasedate'] = None
         #
-        if self.OWN_VERSION[1] == 24:
+        if self.OWN_VERSION[0] == 24:
             self.configuration['inetref'], \
             self.configuration['season_num'], \
             self.configuration['episode_num'] = None, None, None
@@ -596,8 +613,7 @@ Error: %s''') % (self.configuration['mythutil'], result[1])
         # Get video track FPS, Height and Width from mediainfo data
         fps = None
         try:
-            fps = int(self.configuration['trackinfo'][
-                        'video_track_details']['Original_frame_rate'])
+            fps = str(''.join([char for char in self.configuration['trackinfo']['video_track_details']['Original_frame_rate'] if char.isdigit()]))
         except (ValueError) as TypeError:
             pass
         #
@@ -623,7 +639,6 @@ Error: %s''') % (self.configuration['mythutil'], result[1])
             try:
                 fps = [mark.data for mark in self.recorded.markup
                                 if mark.type == 32][0]
-                fps = 25000
                 if fps == None:
                     raise IndexError
             except IndexError:
@@ -639,11 +654,9 @@ invalid, aborting script.
                 self.stderr.write(verbage + u'\n')
                 #
                 ## Remove this recording's files from the working directory
-                cleanup_working_dir(self.configuration['workpath'],
-                                    self.configuration['recorded_name'])
-                exit(int(common.JOBSTATUS().ABORTED))
-        #
-        fps = str(fps)
+#                cleanup_working_dir(self.configuration['workpath'],
+#                                    self.configuration['recorded_name'])
+#                exit(int(common.JOBSTATUS().ABORTED))
         #
         # fps in database is shifted 3 digits to the left
         # of the decimal point from its true value
@@ -980,7 +993,7 @@ Error: %s
         '''
         ## Get the mkv video's duration for the recorded markup
         ## type 33 record update
-        result = commandline_call('mkvinfo',
+        result = commandline_call('mkvinfo --ui-language en_US',
                         u'"%s"' % self.configuration['mkv_file'])
         stdout = u''
         if self.configuration['verbose']:
@@ -1024,17 +1037,14 @@ _(u'''mkvinfo could not find the mkv video's duration, aborting script.''')
             exit(int(common.JOBSTATUS().ABORTED))
         index += dur_len
         index2 = result[1][index:].find('s') + index
-        # Video length in rounded minutes
         import datetime as dt
         duration = str(result[1][index:index2])
         # hack to deal with duration has hh.mm.ss.nnnnnnnnn format
         # like "00:47:03.646000000"
-        # print ("duraton_full:" + dur)
-        duration1, ns = duration.split(".")
-        # print ("duration_short:" + duration1)
-        timedeltaObj = dt.datetime.strptime(duration1, "%H:%M:%S") - dt.datetime(1900,1,1)
+        duration1, ns = duration.split('.',1)
+        h, m, s = map(int, duration1 .split(":"))
+        timedeltaObj = dt.timedelta(hours=h, minutes=m, seconds=s)
         duration_sec = timedeltaObj.total_seconds()
-        # print ("duration_sec:" + str(duration_sec))
         self.new_runtime = int(round(float(duration_sec) / 60))
         self.configuration['new_duration'] = int(duration_sec * 1000)
         #
@@ -1225,7 +1235,7 @@ Error: %s
         return nothing
         '''
         #
-        if self.OWN_VERSION[1] >= 26:
+        if self.OWN_VERSION[0] >= 26:
             if str(type(self.recorded.starttime)).find(
                                     "MythTV.utility.dt.datetime") == -1:
                 # TRANSLATORS: Please leave %s as it is,
@@ -1695,7 +1705,7 @@ _(u'''There is not FPS value to calculate an offset, returning start block equal
             # Get the list of fields in this table record
             if 'All' in common.SQL_GET_OR_INSERT['insert_sql'][table]:
                 version = 'All'
-            elif self.OWN_VERSION[1] == 24:
+            elif self.OWN_VERSION[0] == 24:
                 version = 24
             else:
                 version = 25
@@ -1848,7 +1858,7 @@ Error: %s''') % (sql_cmd, errmsg)
             # Get the list of fields in this table record
             if 'All' in common.SQL_GET_OR_INSERT['insert_sql'][table]:
                 version = 'All'
-            elif self.OWN_VERSION[1] == 24:
+            elif self.OWN_VERSION[0] == 24:
                 version = 24
             else:
                 version = 25

@@ -199,8 +199,8 @@ DATETIME_SQL_FORMAT = '%Y-%m-%d %H:%M:%S'
 #
 ## Version support is v30 and the current git master is the
 ## only pre-release that can be supported
-SUPPORTED_VERSIONS = 34
-UNSUPPORTED_PRE_VERSION = 30
+SUPPORTED_VERSIONS = 30
+UNSUPPORTED_PRE_VERSION = 37
 #
 ## plus or minus video track deplay in millseconds
 VIDEO_TRACK_DELAY = u' --sync 0:%d'
@@ -464,9 +464,9 @@ DURATION_REGEX = {
     'mins': re.compile(u''' ([0-9]+)mn[^\\/]*$''', re.UNICODE),
     'secs': re.compile(u''' ([0-9]+)s[^\\/]*$''', re.UNICODE),
     'millsecs': re.compile(u''' ([0-9]+)ms[^\\/]*$''', re.UNICODE),
-    'mins1': re.compile(u'''^(.+?)[ \._\-]\[?([0-9]+)mn[^\\/]*$''', re.UNICODE),
-    'secs1': re.compile(u'''^(.+?)[ \._\-]\[?([0-9]+)s[^\\/]*$''', re.UNICODE),
-    'millsecs1': re.compile(u'''^(.+?)[ \._\-]\[?([0-9]+)ms[^\\/]*$''', re.UNICODE),
+    'mins1': re.compile(u'''^(.+?)[ \\._\\-]\\[?([0-9]+)mn[^\\/]*$''', re.UNICODE),
+    'secs1': re.compile(u'''^(.+?)[ \\._\\-]\\[?([0-9]+)s[^\\/]*$''', re.UNICODE),
+    'millsecs1': re.compile(u'''^(.+?)[ \\._\\-]\\[?([0-9]+)ms[^\\/]*$''', re.UNICODE),
     'hrs2': re.compile(u'''([0-9]+)h[^\\/]*$''', re.UNICODE),
     'mins2': re.compile(u'''([0-9]+)mn[^\\/]*$''', re.UNICODE),
     'secs2': re.compile(u'''([0-9]+)s[^\\/]*$''', re.UNICODE),

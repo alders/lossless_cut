@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-# -*- coding: UTF-8 -*-
+# -*- coding: utf-8 -*-
 """
 # ----------------------
 # Name: utilities.py   Provides various utility functions globally
@@ -61,6 +61,7 @@ __version__ = '0.1.6'
 #
 #
 ## Common function imports
+import re
 import os
 import configparser
 import subprocess
@@ -89,6 +90,13 @@ This python script supports the lossless_cut loss less recording
 editor various utility functions.
 """)
 #
+def parse_mkvmerge_version(text):
+    # Matches e.g. "mkvmerge v104.0 ..." or "mkvmerge v5.7.1 ..."
+    match = re.search(r'\bv(\d+(?:\.\d+)*)', text)
+    if not match:
+        return None
+    return tuple(int(part) for part in match.group(1).split('.'))
+
 # Used for for program title matching
 def is_punct_char(char):
     '''check if char is punctuation char
@@ -1079,11 +1087,16 @@ OR for the Sun Java runtime:
         raise Exception(mkvmerge_err2 %
             ("unknown", common.MKVTOOLNIX_DOWNLOADS_URL,
                                     common.MKVTOOLNIX_SOURCE_URL))
-    if not results[1][index+2:index+5] >= common.MKVMERGE_MIN_VERSION:
+
+    min_version = tuple(int(p) for p in common.MKVMERGE_MIN_VERSION.split('.'))
+    installed = parse_mkvmerge_version(results[1])
+
+    if installed is None or installed < min_version:
         raise Exception(mkvmerge_err2 %
             (common.MKVMERGE_MIN_VERSION,
-            results[1][index+2:index+5], common.MKVTOOLNIX_DOWNLOADS_URL,
-                                    common.MKVTOOLNIX_SOURCE_URL))
+             '.'.join(map(str, installed)) if installed else 'unknown',
+             common.MKVTOOLNIX_DOWNLOADS_URL,
+             common.MKVTOOLNIX_SOURCE_URL))
     #
     ## Check for mediainfo
     results = commandline_call('which', common.MEDIAINFO)
@@ -1325,7 +1338,7 @@ Error: %s
         exit(int(common.JOBSTATUS().ABORTED))
 
     # Create an etree structure from the mediainfo XML
-    tracks['etree'] = etree.fromstring(result[1].encode('ascii'))
+    tracks['etree'] = etree.fromstring(result[1].encode('utf-8'))
 
     # Extract some statistics etree
     tracks['general'] = tracks_filter(tracks['etree'],
@@ -1390,7 +1403,7 @@ Error: %s
                     data[0] = data[0].replace('pixels',
                                     u'').replace(' ', u'').strip()
                 if data[0].find(' ') != -1:
-                    tracks['vide_tracko_details'][key] = \
+                    tracks['video_track_details'][key] = \
                                 data[0][:data[0].find(' ')].strip()
                 else:
                     tracks['video_track_details'][key] = data[0]
